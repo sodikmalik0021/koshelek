@@ -2617,7 +2617,8 @@ a:focus-visible, summary:focus-visible, [data-act]:focus-visible, [role="button"
         if (x.status !== 'pending' && x.reviewed_by) line = (x.status === 'approved' ? 'Подтвердил(а): ' : 'Отклонил(а): ') + '' + esc(name(c, x.reviewed_by)) + ' · ' + CW.prettyDateTime(x.reviewed_at);
         return '<div class="item member">' + ava(c, x.member_id) + '<div class="grow"><div class="row top"><div><b>' + esc(name(c, x.member_id)) + '</b> <span class="num plus">+' + money(x.amount) + '</span>' +
           '<div class="muted small">Отправлено ' + CW.prettyDate(x.transfer_date, true) + (x.note ? ' · ' + esc(x.note) : '') + '</div></div>' + chip(x.status, PAY_TEXT[x.status]) + '</div>' +
-          (line ? '<div class="muted small" style="margin-top:4px">' + line + (x.review_note ? ' · “' + esc(x.review_note) + '”' : '') + '</div>' : '') + '</div></div>';
+          (line ? '<div class="muted small" style="margin-top:4px">' + line + (x.review_note ? ' · “' + esc(x.review_note) + '”' : '') + '</div>' : '') +
+          (isAdminMe && x.status !== 'rejected' ? '<div class="wk-act" style="display:flex;gap:8px;margin-top:8px">' + btn('Изменить', 'editpay', 'data-id="' + x.id + '"', 'ghost small') + btn('Отменить', 'cancelpay', 'data-id="' + x.id + '"', 'ghost small') + '</div>' : '') + '</div></div>';
       }).join('') + '</div>';
       if (all.length > 15) h += btn(S.showAllPayments ? 'Показать меньше' : 'Показать все (' + all.length + ')', 'togglepay', '', 'ghost full');
     }
@@ -3441,6 +3442,34 @@ a:focus-visible, summary:focus-visible, [data-act]:focus-visible, [role="button"
           title: won ? 'Отметить неделю оплаченной?' : 'Снять отметку?', cls: won ? 'good' : 'bad', confirm: won ? 'Отметить' : 'Снять',
           body: '<p><b>' + esc(name(c, id)) + '</b> — неделя до ' + CW.prettyDate(wm, true) + '.</p><p class="muted" style="margin-top:6px">' + (won ? 'Баланс кошелька не изменится: это только отметка, что человек уже внёс за эту неделю.' : 'Неделя снова станет неоплаченной.') + '</p>',
           action: function () { return run(function () { return API.rpc('set_week_paid', { p_member: id, p_deadline: wm, p_paid: won }); }, won ? 'Неделя отмечена оплаченной.' : 'Отметка снята.'); }
+        });
+        break;
+      }
+      case 'editpay': {
+        var ep = c.d.contributions.filter(function (q) { return String(q.id) === String(id); })[0]; if (!ep) return;
+        openModal({
+          title: 'Изменить платёж', confirm: 'Сохранить', cls: 'good',
+          body: '<p><b>' + esc(name(c, ep.member_id)) + '</b> · ' + CW.prettyDate(ep.transfer_date, true) + '</p><p class="muted" style="margin-top:6px">Сейчас: ' + money(ep.amount) + '. Баланс и недели пересчитаются сами. Старая сумма останется в журнале.</p>',
+          input: { label: 'Правильная сумма (сом)', placeholder: String(ep.amount), numeric: true },
+          validate: function (txt) { return parseInt(String(txt).replace(/\s/g, ''), 10) > 0 ? '' : 'Введите сумму.'; },
+          action: function (txt) {
+            var am = parseInt(String(txt).replace(/\s/g, ''), 10);
+            if (!(am > 0)) { toast('Введите сумму.', true); return; }
+            return run(function () { return API.rpc('edit_contribution', { p_id: ep.id, p_amount: am, p_note: ep.note || null }); }, 'Платёж исправлен.');
+          }
+        });
+        S.drafts['m-input'] = String(ep.amount); render();
+        break;
+      }
+      case 'cancelpay': {
+        var cp = c.d.contributions.filter(function (q) { return String(q.id) === String(id); })[0]; if (!cp) return;
+        openModal({
+          title: 'Отменить платёж?', confirm: 'Отменить платёж', cls: 'bad',
+          body: '<p><b>' + esc(name(c, cp.member_id)) + '</b> · ' + money(cp.amount) + ' · ' + CW.prettyDate(cp.transfer_date, true) + '</p><p class="muted" style="margin-top:6px">Сумма уйдёт из баланса и из недель участника. Запись останется в истории как «Отклонён».</p>',
+          input: { label: 'Причина (по желанию)', placeholder: 'Например: внесён дважды' },
+          action: function (txt) {
+            return run(function () { return API.rpc('cancel_contribution', { p_id: cp.id, p_reason: String(txt || '').trim() || null }); }, 'Платёж отменён.');
+          }
         });
         break;
       }
