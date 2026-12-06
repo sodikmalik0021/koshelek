@@ -187,6 +187,8 @@ nav.bottom button {
 }
 nav.bottom button svg { width: 24px; height: 24px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 nav.bottom button.on { color: var(--lake); font-weight: 700; }
+nav.bottom button.plus svg { width: 34px; height: 34px; padding: 6px; border-radius: 50%; background: linear-gradient(135deg, #6a5cff, #8b6bff); stroke: #fff; stroke-width: 2.2; box-shadow: 0 6px 14px rgba(106, 92, 255, .4); }
+nav.bottom button.plus.on { color: inherit; font-weight: 600; }
 nav.bottom button.on::before { content: ""; position: absolute; top: 0; width: 34px; height: 3px; background: var(--saffron); border-radius: 0 0 3px 3px; }
 nav.bottom .badge {
   position: absolute; top: 7px; left: calc(50% + 6px); min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px;
@@ -1602,6 +1604,7 @@ a:focus-visible, summary:focus-visible, [data-act]:focus-visible, [role="button"
     var tabs = [
       ['home', 'Главная', '<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>', c.toReview.length],
       ['chat', 'Чат', '<path d="M4 5h16v11H9l-5 4V5z"/><path d="M8 9.5h8M8 12.5h5"/>', -1],
+      ['payments', 'Внести', '<path d="M12 6v12M6 12h12"/>', 0, 'plus'],
       ['more', 'Ещё', '<circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/>', 0]
     ];
     var body = { home: viewHome, payments: viewPayments, expenses: viewExpenses, chat: viewChat, history: viewHistory, more: viewMore }[S.tab](c);
@@ -1613,7 +1616,7 @@ a:focus-visible, summary:focus-visible, [data-act]:focus-visible, [role="button"
       '<span class="me-box"><span class="sync ' + (S.live ? '' : 'off') + '" title="' + (S.live ? 'На связи' : 'Нет связи, повторим позже') + '"></span><button class="ava-btn" data-act="myprofile" aria-label="Мой профиль">' + ava(c, c.me.id, 'md') + '</button><button class="refresh" data-act="reload" aria-label="Обновить" title="Обновить"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 10-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button></span></div>' +
       body + '</div>' +
       '<nav class="bottom" aria-label="Меню"><div class="inner">' + tabs.map(function (t) {
-        return '<button data-act="tab" data-tab="' + t[0] + '" class="' + (S.tab === t[0] ? 'on' : '') + '"' + (S.tab === t[0] ? ' aria-current="page"' : '') + '>' +
+        return '<button data-act="tab" data-tab="' + t[0] + '" class="' + (S.tab === t[0] ? 'on' : '') + (t[4] ? ' ' + t[4] : '') + '"' + (S.tab === t[0] ? ' aria-current="page"' : '') + '>' +
           '<svg viewBox="0 0 24 24" aria-hidden="true">' + t[2] + '</svg>' + t[1] +
           (t[3] === -1 ? '<span class="badge' + atCls() + '" id="nav-chat-badge"' + (unread ? '' : ' hidden') + '>' + badgeTxt() + '</span>'
             : t[3] ? '<span class="badge" aria-label="' + t[3] + ' ждут">' + t[3] + '</span>' : '') + '</button>';
@@ -2022,7 +2025,7 @@ a:focus-visible, summary:focus-visible, [data-act]:focus-visible, [role="button"
     if (s.setup_done) {
       h += pushBanner() + inboxHtml(c);
       var mm = c.summaries[c.me.id], due = mm ? mm.toPayNow : 0;
-      h += '<button class="cta-big" data-act="tab" data-tab="payments">＋ Внести ' + (due > 0 ? money(due) : '') + '</button>';
+      h += '<button class="cta-big" data-act="tab" data-tab="payments">＋ Внести</button>';
     }
     h += quickActions(c);
 
@@ -2568,13 +2571,8 @@ a:focus-visible, summary:focus-visible, [data-act]:focus-visible, [role="button"
       h += '<a class="cta-big" data-payqr="1" href="' + esc(pi.link) + '" target="_blank" rel="noopener" style="text-align:center;line-height:62px;text-decoration:none">Выбрать банк</a>' +
         '<p class="muted small" style="margin:8px 4px 0">Оплатили в банке? Вернитесь сюда, программа сама спросит про платёж.</p>';
     }
-    h += '<h2>Я отправил(а) деньги</h2><div class="panel"><form data-form="payment">' +
-      '<p class="muted">Дата ставится сама.</p>' +
-      '<label for="p-amount">Сколько вы отправили (сом)</label><input id="p-amount" type="number" inputmode="numeric" min="1" step="1" placeholder="1000" value="' + esc(draft('p-amount', '')) + '" required>' +
-      '<input id="p-date" type="hidden" value="' + c.today + '">' +
-      '<details style="margin-top:8px"' + (draft('p-note', '') ? ' open' : '') + '><summary class="muted small" style="cursor:pointer">Добавить заметку</summary>' +
-      '<input id="p-note" type="text" maxlength="120" placeholder="Например: за 2 недели" value="' + esc(draft('p-note', '')) + '"></details>' +
-      '<button class="btn full" type="submit">Внести в кошелёк</button></form>' + '<div style="margin-top:12px">' + rcBox() + '</div></div>';
+    h += '<h2>Покажите чек</h2><div class="panel"><p class="muted">Платёж записывается только по чеку из банка. Нажмите «Выбрать фото» и выберите чек (или «Вставить чек», если скопировали его). Сумма прочитается сама. Если вы должны за прошлые недели, они закроются первыми, а остаток пойдёт вперёд.</p>' +
+      '<div style="margin-top:12px">' + rcBox() + '</div></div>';
 
     if (c.toReview.length) {
       h += '<h2>Ждут вашей проверки</h2>' + c.toReview.map(function (x) {
@@ -2812,7 +2810,8 @@ a:focus-visible, summary:focus-visible, [data-act]:focus-visible, [role="button"
         '<p>Друг открывает ссылку в Safari, нажимает <b>«Я новый участник»</b> и придумывает логин и пароль. Потом его заявка появится здесь, вверху. Нажмите <b>«Принять»</b>.</p></div>';
     }
     h += '<h2>Резервная копия</h2><div class="panel"><p class="muted">Сохраните копию всех данных кошелька на телефон или компьютер. Делайте это примерно раз в месяц и храните файл в надёжном месте.</p>' +
-      btn('Скачать резервную копию', 'backup', '', 'full') + '</div>';
+      btn('Скачать резервную копию', 'backup', '', 'full') +
+      '<p class="muted small" style="margin:12px 0 8px">Нужна таблица, которая открывается в Excel? Скачайте все платежи и расходы.</p>' + btn('Скачать для Excel', 'csv-tx', '', 'full ghost') + '</div>';
     return h;
   }
 
@@ -3230,13 +3229,9 @@ a:focus-visible, summary:focus-visible, [data-act]:focus-visible, [role="button"
     if (document.visibilityState !== 'visible' || !S.payWait || S.phase !== 'app' || !S.data) return;
     var waited = Date.now() - S.payWait; S.payWait = 0;
     if (waited < 8000 || waited > 30 * 60000) return;
-    var c = derive(), mm = c.me && c.summaries[c.me.id], sum = (mm && mm.toPayNow > 0) ? mm.toPayNow : 1000;
-    openModal({
-      title: 'Вы оплатили ' + money(sum) + '?', confirm: 'Да, записать',
-      body: '<p class="muted">Приложите чек из банка, и сумма запишется сама. Или нажмите «Да, записать», если перевели ровно эту сумму.</p>' + rcBox(),
-      action: async function () {
-        await run(function () { return API.rpc('submit_contribution', { p_amount: sum, p_transfer_date: c.today, p_note: '' }); }, 'Готово! Платёж записан.');
-      }
+        openModal({
+      title: 'Вы оплатили? Покажите чек', hideConfirm: true,
+      body: '<p class="muted">Нажмите «Выбрать фото» и выберите чек из банка. Сумма прочитается сама, и платёж запишется.</p>' + rcBox()
     });
   });
 
