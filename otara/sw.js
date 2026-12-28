@@ -1,7 +1,7 @@
 // Отара: страница открывается и без интернета. Данные стада здесь не хранятся.
 var CACHE = 'otara-v1';
 self.addEventListener('install', function (e) {
-  e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(['./', 'icon.png']); }).then(function () { return self.skipWaiting(); }));
+  e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(['./', 'icon.png', 'img/flock.jpg', 'img/ram.jpg', 'img/ewe.jpg', 'img/lamb.jpg']); }).then(function () { return self.skipWaiting(); }));
 });
 self.addEventListener('activate', function (e) {
   e.waitUntil(caches.keys().then(function (ks) {

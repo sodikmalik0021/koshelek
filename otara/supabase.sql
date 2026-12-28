@@ -15,7 +15,7 @@ create table public.otara_access (
 
 create table public.otara_records (
   id uuid primary key,
-  kind text not null check (kind in ('animal', 'expense', 'invest', 'partner', 'settings')),
+  kind text not null check (kind in ('animal', 'purchase', 'expense', 'invest', 'partner', 'settings')),
   data jsonb not null check (jsonb_typeof(data) = 'object'),
   photo text,                      -- большое фото, отдаётся отдельно
   created_at timestamptz not null default now(),
@@ -92,7 +92,7 @@ begin
   if ok then
     ok := case p_kind
       when 'animal' then p_data->>'type' in ('ram', 'ewe', 'lamb')
-        and length(trim(p_data->>'num')) between 1 and 20
+        and length(trim(coalesce(p_data->>'num', '-'))) between 1 and 20
         and p_data->>'status' in ('in', 'sold', 'slaughtered', 'died')
         and coalesce(p_data->>'price', '0') ~ money
         and coalesce(p_data->>'date', '2000-01-01') ~ day
@@ -100,15 +100,19 @@ begin
         and (p_data->>'status' = 'in' or p_data->>'outDate' ~ day)
         and (p_data->>'status' <> 'sold' or p_data->>'outPrice' ~ money)
         and (p_data->>'status' <> 'slaughtered' or p_data->>'why' in ('ehson', 'self'))
+        and (p_data->>'lot' is null or exists (select 1 from public.otara_records r
+             where r.kind = 'purchase' and r.deleted_at is null and r.id::text = p_data->>'lot'))
+      when 'purchase' then p_data->>'sum' ~ money and p_data->>'date' ~ day
       when 'expense' then length(trim(p_data->>'what')) between 1 and 200
         and p_data->>'sum' ~ money and p_data->>'date' ~ day
       when 'invest' then p_data->>'sum' ~ money and p_data->>'date' ~ day
         and exists (select 1 from public.otara_records r
                     where r.kind = 'partner' and r.deleted_at is null and r.id::text = p_data->>'partner')
       when 'partner' then length(trim(p_data->>'name')) between 1 and 60
-      when 'settings' then length(trim(p_data->>'title')) between 1 and 30
+      when 'settings' then length(coalesce(p_data->>'title', '')) <= 30
       else false end;
   end if;
+  ok := ok and coalesce(jsonb_typeof(p_data->'payers') = 'array', true);
   if ok is not true then raise exception 'otara:bad'; end if;
 
   insert into public.otara_records as r (id, kind, data, photo) values (p_id, p_kind, p_data, p_photo)
@@ -119,6 +123,18 @@ exception when unique_violation then
   raise exception 'otara:num_taken';
 end $$;
 
+-- несколько записей сразу: или сохраняются все, или ни одной
+create function public.otara_save_many(p_code text, p_rows jsonb) returns void
+language plpgsql security definer set search_path = '' as $$
+declare x jsonb;
+begin
+  perform public.otara_check(p_code, true);
+  if jsonb_typeof(p_rows) is distinct from 'array' or jsonb_array_length(p_rows) not between 1 and 200 then raise exception 'otara:bad'; end if;
+  for x in select v from jsonb_array_elements(p_rows) with ordinality as e(v, n) order by n loop
+    perform public.otara_save(p_code, (x->>'id')::uuid, x->>'kind', x->'data');
+  end loop;
+end $$;
+
 create function public.otara_delete(p_code text, p_id uuid) returns void
 language plpgsql security definer set search_path = '' as $$
 begin
@@ -127,7 +143,8 @@ begin
     raise exception 'otara:partner_used';
   end if;
   update public.otara_records set deleted_at = now()
-    where id = p_id and kind <> 'settings' and deleted_at is null;
+    where kind <> 'settings' and deleted_at is null
+      and (id = p_id or (kind = 'animal' and data->>'lot' = p_id::text));  -- покупка удаляется вместе со своими животными
 end $$;
 
 create function public.otara_add_viewer(p_code text, p_name text) returns text
@@ -147,10 +164,10 @@ end $$;
 
 revoke all on function public.otara_hash(text), public.otara_issue(text, text), public.otara_new_admin(text),
   public.otara_check(text, boolean), public.otara_load(text), public.otara_photo(text, uuid),
-  public.otara_save(text, uuid, text, jsonb, text), public.otara_delete(text, uuid),
+  public.otara_save(text, uuid, text, jsonb, text), public.otara_save_many(text, jsonb), public.otara_delete(text, uuid),
   public.otara_add_viewer(text, text), public.otara_remove_viewer(text, uuid) from public, anon, authenticated;
 grant execute on function public.otara_load(text), public.otara_photo(text, uuid),
-  public.otara_save(text, uuid, text, jsonb, text), public.otara_delete(text, uuid),
+  public.otara_save(text, uuid, text, jsonb, text), public.otara_save_many(text, jsonb), public.otara_delete(text, uuid),
   public.otara_add_viewer(text, text), public.otara_remove_viewer(text, uuid) to anon, authenticated;
 
 insert into public.otara_records (id, kind, data, created_at)
