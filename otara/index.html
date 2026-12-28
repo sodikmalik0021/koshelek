@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mening podam">
-<meta name="theme-color" content="#f7f2e8">
+<meta name="theme-color" content="#f3f5ec">
 <meta name="format-detection" content="telephone=no">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
@@ -16,7 +16,7 @@
 <link rel="icon" type="image/png" href="icon.png">
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root { color-scheme: light; --bg:#f7f2e8; --card:#fff; --ink:#1d1914; --soft:#62594c; --line:#e6ddcc; --edge:#948a79; --link:#855000; --sun:#ffc46b; --night:#16130f; --sel:#c0760c; --tint:#ffefd0; --good:#2c6a24; --bad:#a3271c; }
+:root { color-scheme: light; --bg:#f3f5ec; --card:#fff; --ink:#22301c; --soft:#53614b; --line:#dde3d1; --edge:#8d9a7c; --green:#2f6424; --tint:#e3efd6; --bad:#a3271c; }
 * { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent; }
 body { font: 500 17px/1.35 Onest, system-ui, -apple-system, sans-serif; color: var(--ink); background: var(--bg); -webkit-text-size-adjust: 100%; overflow-wrap: anywhere; }
 button, input { font: inherit; color: inherit; }
@@ -32,9 +32,10 @@ header { display: flex; justify-content: space-between; align-items: center; gap
 main { padding: 0 16px; }
 .hero { position: relative; }
 .hero > img { display: block; width: 100%; height: min(75vw, 420px); object-fit: cover; object-position: 50% 20%; background: var(--tint); }
-.hero > .nopic { height: 210px; background: #e9dfcb; display: grid; place-items: center; }
-.nopic svg { height: 170px; }
-.cover { position: relative; height: min(86vw, 420px); background: var(--night) 46% 50% / cover; color: #fff; padding: calc(14px + env(safe-area-inset-top)) 16px 46px 20px; display: flex; flex-direction: column; justify-content: space-between; }
+.hero > svg { display: block; width: 100%; height: 262px; }
+.hero h1 { position: absolute; left: 20px; top: calc(20px + env(safe-area-inset-top)); max-width: 45%; }
+.hero .lang { position: absolute; right: 16px; top: calc(14px + env(safe-area-inset-top)); }
+.cover { position: relative; height: min(86vw, 420px); background: #22301c 46% 50% / cover; color: #fff; padding: calc(14px + env(safe-area-inset-top)) 16px 46px 20px; display: flex; flex-direction: column; justify-content: space-between; }
 .cover::before { content: ""; position: absolute; inset: 0; background: linear-gradient(#000a, #0000 32%, #0000 40%, #000c); }
 .cover > * { position: relative; }
 .cover .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
@@ -47,20 +48,20 @@ main { padding: 0 16px; }
 .tiles img { display: block; width: 100%; aspect-ratio: 1.2; object-fit: cover; border-radius: 16px; background: var(--tint); }
 .tiles strong { display: block; font-size: 31px; font-weight: 800; line-height: 1.1; margin-top: 7px; }
 .tiles b, .tiles small { display: block; }
-.cash { background: var(--sun); border-radius: 18px; padding: 14px 18px; margin: 18px 0 12px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 12px; }
+.cash { background: var(--green); color: #fff; border-radius: 18px; padding: 14px 18px; margin: 18px 0 12px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 12px; }
 .cash b { font-size: 24px; font-weight: 800; white-space: nowrap; }
-.seg { display: grid; grid-template-columns: 1fr 1fr; background: #ebe1cf; border-radius: 16px; padding: 4px; }
+.seg { display: grid; grid-template-columns: 1fr 1fr; background: #dfe6d3; border-radius: 16px; padding: 4px; }
 .seg button { min-height: 46px; border-radius: 13px; font-weight: 700; }
 .seg [aria-pressed=true] { background: #fff; }
 .half { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: end; }
 .third { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
 a.text { display: flex; align-items: center; justify-content: center; text-decoration: none; }
-.lang { flex: none; display: flex; background: #000a; color: #fff; border-radius: 26px; padding: 3px; }
+.lang { flex: none; display: flex; background: #fff; color: var(--ink); border-radius: 26px; padding: 3px; }
 .lang button { min-height: 44px; padding: 0 14px; border-radius: 22px; font-weight: 700; font-size: 16px; }
-.lang [aria-pressed=true] { background: var(--sun); color: var(--night); }
+.lang [aria-pressed=true] { background: var(--green); color: #fff; }
 .back { min-height: 44px; padding: 0 16px 0 12px; border-radius: 22px; background: #fff; font-weight: 700; }
 .hero .back { position: absolute; left: 16px; top: calc(14px + env(safe-area-inset-top)); }
-.text { min-height: 44px; padding: 0 6px; color: var(--link); font-weight: 700; }
+.text { min-height: 44px; padding: 0 6px; color: var(--green); font-weight: 700; }
 .text.wide { display: block; width: 100%; margin-top: 8px; }
 .text.bad { color: var(--bad); }
 .big { padding: 12px 4px; }
@@ -68,7 +69,7 @@ a.text { display: flex; align-items: center; justify-content: center; text-decor
 .big span { display: block; color: var(--soft); }
 .big strong { font-size: 33px; font-weight: 800; letter-spacing: -.8px; line-height: 1.15; }
 .box { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 0 14px; }
-.row { display: flex; align-items: center; gap: 12px; justify-content: space-between; width: 100%; min-height: 48px; padding: 9px 0; border-top: 1px solid #efe7d8; text-align: left; }
+.row { display: flex; align-items: center; gap: 12px; justify-content: space-between; width: 100%; min-height: 48px; padding: 9px 0; border-top: 1px solid #e8ecdf; text-align: left; }
 .box > :first-child { border-top: 0; }
 .row > span:first-child { color: var(--soft); }
 .row > b { font-weight: 700; text-align: right; }
@@ -76,7 +77,7 @@ a.text { display: flex; align-items: center; justify-content: center; text-decor
 .row .g b, .row .g small { display: block; }
 .num { white-space: nowrap; }
 .tot > span:first-child { color: var(--ink); font-weight: 700; }
-.tot b { font-size: 21px; color: var(--good); }
+.tot b { font-size: 21px; color: var(--green); }
 .tot b.neg { color: var(--bad); }
 .pic { width: 84px; height: 64px; border-radius: 12px; background: var(--tint); object-fit: cover; display: grid; place-items: center; flex: none; }
 .pic svg { width: 66px; height: 50px; }
@@ -85,22 +86,22 @@ a.text { display: flex; align-items: center; justify-content: center; text-decor
 .three svg { display: block; width: 90%; max-width: 110px; height: 74px; margin: 0 auto; }
 .three b, .three small { display: block; }
 .three strong { font-size: 23px; font-weight: 800; }
-.three [aria-pressed=true], label:has(> input:checked) { border-color: var(--sel) !important; background: var(--tint) !important; }
+.three [aria-pressed=true], label:has(> input:checked) { border-color: var(--green) !important; background: var(--tint) !important; }
 label:has(> input:focus-visible) { outline: 3px solid #1d5fa8; outline-offset: 2px; }
 label > input[type=radio], label > input[type=checkbox] { position: absolute; opacity: 0; pointer-events: none; }
-.tag { font-size: 15px; font-weight: 700; color: #245a1d; background: #e2efd6; border-radius: 8px; padding: 4px 10px; white-space: nowrap; }
+.tag { font-size: 15px; font-weight: 700; color: #235a1a; background: #dcedcf; border-radius: 8px; padding: 4px 10px; white-space: nowrap; }
 .tag.out { color: #5b4a1b; background: #f3e8c6; }
 .name { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin: 14px 2px 12px; }
 .empty { padding: 22px 8px; text-align: center; color: var(--soft); }
-nav { position: fixed; z-index: 2; bottom: 0; left: 0; right: 0; background: var(--night); padding-bottom: env(safe-area-inset-bottom); }
+nav { position: fixed; z-index: 2; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
 nav > div { max-width: 640px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, 1fr); }
-nav button { min-height: 62px; padding: 6px 0; color: #c9c0b2; font-size: 13px; font-weight: 600; min-width: 0; }
+nav button { min-height: 62px; padding: 6px 0; color: #536049; font-size: 13px; font-weight: 600; min-width: 0; }
 nav svg { display: block; margin: 0 auto 2px; }
-nav [aria-current] { color: var(--sun); font-weight: 800; }
+nav [aria-current] { color: var(--green); font-weight: 800; }
 .dock { position: fixed; z-index: 1; left: 0; right: 0; bottom: calc(63px + env(safe-area-inset-bottom)); padding: 10px 16px; background: linear-gradient(transparent, var(--bg) 14px); }
 .dock > div { max-width: 608px; margin: 0 auto; display: flex; gap: 10px; }
-.btn { flex: 1; width: 100%; min-height: 54px; border-radius: 16px; border: 2px solid var(--sun); background: var(--sun); color: var(--night); font-weight: 700; font-size: 18px; padding: 8px; }
-.btn.alt { background: #fff; color: var(--ink); border-color: var(--ink); }
+.btn { flex: 1; width: 100%; min-height: 54px; border-radius: 16px; border: 2px solid var(--green); background: var(--green); color: #fff; font-weight: 700; font-size: 18px; padding: 8px; }
+.btn.alt { background: #fff; color: var(--green); }
 .btn:disabled { opacity: .6; }
 fieldset { border: 0; margin-top: 16px; padding: 0; min-width: 0; }
 legend { margin-top: 0 !important; }
@@ -114,7 +115,7 @@ legend, .lb { display: block; font-weight: 700; margin: 16px 2px 7px; padding: 0
 .two { display: grid; grid-template-columns: 110px 1fr; gap: 10px; }
 .photo { display: grid; grid-template-columns: 120px 1fr; gap: 12px; align-items: center; }
 .photo .pic { width: 120px; height: 104px; }
-.photo label { display: flex; min-height: 48px; align-items: center; justify-content: center; border: 2px solid var(--edge); background: #fff; border-radius: 12px; font-weight: 700; color: var(--link); text-align: center; padding: 4px 8px; }
+.photo label { display: flex; min-height: 48px; align-items: center; justify-content: center; border: 2px solid var(--edge); background: #fff; border-radius: 12px; font-weight: 700; color: var(--green); text-align: center; padding: 4px 8px; }
 .photo label + label { margin-top: 8px; }
 .photo input { position: absolute; width: 1px; height: 1px; opacity: 0; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
@@ -200,6 +201,7 @@ function sheep(type, col) {
 }
 const pic = (type, col) => `<svg viewBox="10 14 176 134" aria-hidden="true">${sheep(type, col)}</svg>`;
 const teeth = n => `<svg class="teeth" viewBox="0 0 ${n * 11} 16" width="${n * 11 * .8}" height="13" aria-hidden="true">${Array.from({ length: n }, (_, i) => `<path d="M${i * 11 + 1} 2h8v7q0 6-4 6t-4-6z" fill="#fffdf3" stroke="#6b785b" stroke-width="1.4" stroke-linejoin="round"/>`).join('')}</svg>`;
+const SCENE = `<svg viewBox="0 0 390 262" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path fill="#cfe3ea" d="M0 0h390v262H0z"/><circle cx="196" cy="40" r="20" fill="#f7d484"/><path d="M0 152 70 87l50 40 70-65 72 70 58-35 70 50v115H0Z" fill="#9dbfc6"/><path d="m190 62-22 21 18-5 10 8 16-3Z" fill="#fff"/><path d="M0 177Q110 127 220 172T390 162V262H0Z" fill="#7fa362"/><path d="M0 217Q170 182 390 220V262H0Z" fill="#5d8747"/><g transform="translate(20 128)scale(.72)">${sheep('ewe', 'white')}</g><g transform="translate(214 108)scale(.9)">${sheep('ram', 'red')}</g><g transform="translate(132 158)scale(.72)">${sheep('lamb', 'white')}</g></svg>`;
 const IC = { home: '<path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/>', herd: '<path d="M7.500 17v3.500M13.500 17v3.500M14.800 7.600A3.300 3.300 0 0 0 9 5.700 3.200 3.200 0 0 0 4.200 9 3.300 3.300 0 0 0 3.600 14.800 3 3 0 0 0 6.500 17h7.500a3 3 0 0 0 2.700-2"/><path d="M15 8.300c1.800-1.300 4.700-.8 5.300 1.200l1.300 3c.5 1.600-1.900 2.700-3.300 2-2-.9-3.500-3-3.300-6.200zM15 8.500l-2.300 1.700" fill="currentColor"/>', exp: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/>', inv: '<ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.700 3 3 7 3s7-1.300 7-3V6M5 12v6c0 1.700 3 3 7 3s7-1.300 7-3v-6"/>' };
 
 /* ---------- данные ---------- */
@@ -303,7 +305,7 @@ const opt = k => `${t(k)} <small>${t('opt')}</small>`;
 const foot = (btn, delId) => `<p class="err" role="alert"></p><button class="btn save">${btn || t('save')}</button>${delId ? `<button type="button" class="text bad wide" data-a="del" data-id="${esc(delId)}">${t('del')}</button>` : ''}`;
 
 const VIEW = {
-  login: () => `${cover(L ? 'Моё стадо' : 'Mening podam', '', '')}<div class="sheet"><form data-f="login">${field('code', t('code'), '', 'maxlength="20" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX"')}<p class="note">${t('codeNote')}</p>${foot(t('enter'))}</form><button class="text wide" data-a="demo">${t('demo')}</button></div>`,
+  login: () => `<div class="hero">${SCENE}<h1>${L ? 'Моё стадо' : 'Mening podam'}</h1>${langs()}</div><main><form data-f="login">${field('code', t('code'), '', 'maxlength="20" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX"')}<p class="note">${t('codeNote')}</p>${foot(t('enter'))}</form><button class="text wide" data-a="demo">${t('demo')}</button></main>`,
   home() {
     const an = list('animal'), n = an.filter(r => r.data.status === 'in').length;
     const i = sumOf(list('invest'), d => d.sum), b = sumOf(an, d => d.price) + sumOf(list('purchase'), d => d.sum), e = sumOf(list('expense'), d => d.sum), s = sumOf(an, d => d.status === 'sold' ? d.outPrice : 0), left = i + s - b - e;
@@ -320,7 +322,7 @@ const VIEW = {
   profile() {
     const r = rec(V.id); if (!r) return VIEW.herd(); const a = r.data, out = a.status !== 'in';
     const src = photos[r.id + r.upd] || a.thumb;
-    return `<div class="hero">${src ? `<img id="bigpic" src="${esc(src)}" alt="${esc(label(a))}">` : `<div class="nopic">${pic(a.type, a.color)}</div>`}<button class="back" data-a="back">‹ ${t('back')}</button></div><main><div class="name"><div><h1>${esc(label(a))}</h1><small>${T[a.type][0]}${a.nick && a.num ? ' № ' + esc(a.num) : ''}</small></div><span class="tag ${out ? 'out' : ''}">${out ? fate(a) : t('inHerd')}</span></div><div class="box">` +
+    return `<div class="hero">${src ? `<img id="bigpic" src="${esc(src)}" alt="${esc(label(a))}">` : SCENE.replace(/<g transform.*<\/g>/, `<g transform="translate(72 60)scale(1.3)">${sheep(a.type, a.color)}</g>`)}<button class="back" data-a="back">‹ ${t('back')}</button></div><main><div class="name"><div><h1>${esc(label(a))}</h1><small>${T[a.type][0]}${a.nick && a.num ? ' № ' + esc(a.num) : ''}</small></div><span class="tag ${out ? 'out' : ''}">${out ? fate(a) : t('inHerd')}</span></div><div class="box">` +
       (a.type === 'lamb' ? kv(t('age'), ageLamb(a)) : kv(t('teeth'), a.teeth ? `${teeth(a.teeth)}${a.teeth}, ${ageTeeth(a.teeth)}` : t('noData'))) +
       kv(t('color'), a.color ? t(a.color) : t('noData')) + kv(t('size'), a.size ? t(a.size) : t('noData')) + kv(t('buyDate'), day(a.date)) + (a.lot && rec(a.lot) ? kv(t('lot'), `${lotOf(a.lot).length} ${t('headsFor')} ${money(rec(a.lot).data.sum)}`) : kv(t('buyPrice'), a.price == null ? t('noData') : money(a.price))) + (a.payers && a.payers.length ? kv(t('payers'), esc(names(a.payers))) : '') +
       (a.status === 'sold' ? kv(t('sellPrice'), money(a.outPrice)) + (a.price == null ? '' : `<div class="row tot"><span>${t('diff')}</span><b class="${a.outPrice < a.price ? 'neg' : ''}">${money(a.outPrice - a.price, 1)}</b></div>`) : out ? '' : kv(t('sellPrice'), t('notSold'))) +
