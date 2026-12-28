@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Otara</title>
+<!-- manifest нет нарочно: так значок на экране iPhone сохраняет личную ссылку с кодом -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Otara">
+<meta name="theme-color" content="#f3f5ec">
+<meta name="format-detection" content="telephone=no">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" type="image/png" href="icon.png">
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root { color-scheme: light; --bg:#f3f5ec; --card:#fff; --ink:#22301c; --soft:#53614b; --line:#dde3d1; --edge:#8d9a7c; --green:#2f6424; --tint:#e3efd6; --bad:#a3271c; }
+* { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent; }
+body { font: 500 17px/1.35 Onest, system-ui, -apple-system, sans-serif; color: var(--ink); background: var(--bg); -webkit-text-size-adjust: 100%; overflow-wrap: anywhere; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; background: none; border: 0; touch-action: manipulation; }
+:focus-visible { outline: 3px solid #1d5fa8; outline-offset: 2px; }
+h1 { font-size: 29px; font-weight: 800; letter-spacing: -.5px; line-height: 1.15; }
+h2 { font-size: 18px; font-weight: 700; margin: 20px 0 8px; }
+small { font-size: 15px; font-weight: 500; color: var(--soft); }
+b, .n { font-variant-numeric: tabular-nums; }
+#app { max-width: 640px; margin: 0 auto; min-height: 100dvh; padding-bottom: calc(180px + env(safe-area-inset-bottom)); }
+#app.form { padding-bottom: calc(32px + env(safe-area-inset-bottom)); }
+header { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: calc(20px + env(safe-area-inset-top)) 16px 10px; }
+main { padding: 0 16px; }
+.hero { position: relative; }
+.hero > svg, .hero > img { display: block; width: 100%; height: 262px; object-fit: cover; }
+.hero > img { height: min(75vw, 420px); object-position: 50% 20%; background: var(--tint); }
+.hero h1 { position: absolute; left: 20px; top: calc(20px + env(safe-area-inset-top)); max-width: 45%; }
+.lang { position: absolute; right: 16px; top: calc(14px + env(safe-area-inset-top)); display: flex; background: #fff; border-radius: 26px; padding: 3px; }
+.lang button { min-height: 44px; padding: 0 14px; border-radius: 22px; font-weight: 700; font-size: 16px; }
+.lang [aria-pressed=true] { background: var(--green); color: #fff; }
+.back { min-height: 44px; padding: 0 16px 0 12px; border-radius: 22px; background: #fff; font-weight: 700; }
+.hero .back { position: absolute; left: 16px; top: calc(14px + env(safe-area-inset-top)); }
+.text { min-height: 44px; padding: 0 6px; color: var(--green); font-weight: 700; }
+.text.wide { display: block; width: 100%; margin-top: 8px; }
+.text.bad { color: var(--bad); }
+.big { padding: 12px 4px; }
+.big span { display: block; color: var(--soft); }
+.big strong { font-size: 33px; font-weight: 800; letter-spacing: -.8px; line-height: 1.15; }
+.box { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 0 14px; }
+.row { display: flex; align-items: center; gap: 12px; justify-content: space-between; width: 100%; min-height: 48px; padding: 9px 0; border-top: 1px solid #e8ecdf; text-align: left; }
+.box > :first-child { border-top: 0; }
+.row > span:first-child { color: var(--soft); }
+.row > b { font-weight: 700; text-align: right; }
+.row .g { flex: 1; min-width: 0; color: var(--ink) !important; }
+.row .g b, .row .g small { display: block; }
+.num { white-space: nowrap; }
+.tot > span:first-child { color: var(--ink); font-weight: 700; }
+.tot b { font-size: 21px; color: var(--green); }
+.tot b.neg { color: var(--bad); }
+.pic { width: 84px; height: 64px; border-radius: 12px; background: var(--tint); object-fit: cover; display: grid; place-items: center; flex: none; }
+.pic svg { width: 66px; height: 50px; }
+.three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+.three > button, .three > label { background: #fff; border: 2px solid var(--line); border-radius: 16px; padding: 8px 2px 10px; text-align: center; min-width: 0; }
+.three svg { display: block; width: 90%; max-width: 110px; height: 74px; margin: 0 auto; }
+.three b, .three small { display: block; }
+.three strong { font-size: 23px; font-weight: 800; }
+.three [aria-pressed=true], label:has(> input:checked) { border-color: var(--green) !important; background: var(--tint) !important; }
+label:has(> input:focus-visible) { outline: 3px solid #1d5fa8; outline-offset: 2px; }
+label > input[type=radio] { position: absolute; opacity: 0; pointer-events: none; }
+.tag { font-size: 15px; font-weight: 700; color: #235a1a; background: #dcedcf; border-radius: 8px; padding: 4px 10px; white-space: nowrap; }
+.tag.out { color: #5b4a1b; background: #f3e8c6; }
+.name { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin: 14px 2px 12px; }
+.empty { padding: 22px 8px; text-align: center; color: var(--soft); }
+nav { position: fixed; z-index: 2; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
+nav > div { max-width: 640px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, 1fr); }
+nav button { min-height: 62px; padding: 6px 0; color: #536049; font-size: 13px; font-weight: 600; min-width: 0; }
+nav svg { display: block; margin: 0 auto 2px; }
+nav [aria-current] { color: var(--green); font-weight: 800; }
+.dock { position: fixed; z-index: 1; left: 0; right: 0; bottom: calc(63px + env(safe-area-inset-bottom)); padding: 10px 16px; background: linear-gradient(transparent, var(--bg) 14px); }
+.dock > div { max-width: 608px; margin: 0 auto; display: flex; gap: 10px; }
+.btn { flex: 1; width: 100%; min-height: 54px; border-radius: 16px; border: 2px solid var(--green); background: var(--green); color: #fff; font-weight: 700; font-size: 18px; padding: 8px; }
+.btn.alt { background: #fff; color: var(--green); }
+.btn:disabled { opacity: .6; }
+fieldset { border: 0; margin-top: 16px; padding: 0; min-width: 0; }
+legend { margin-top: 0 !important; }
+legend, .lb { display: block; font-weight: 700; margin: 16px 2px 7px; padding: 0; }
+.inp { display: block; width: 100%; min-height: 54px; border: 2px solid var(--edge); border-radius: 14px; background: #fff; padding: 10px 14px; font-size: 18px; font-weight: 600; -webkit-appearance: none; appearance: none; text-align: left; }
+.opts { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.opts.c3 { grid-template-columns: repeat(3, 1fr); } .opts.c4 { grid-template-columns: repeat(4, 1fr); }
+.opts > label { min-height: 50px; background: #fff; border: 2px solid var(--line); border-radius: 14px; padding: 8px 6px; font-weight: 700; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.opts > label.dot { flex-direction: row; justify-content: flex-start; gap: 10px; padding: 8px 12px; }
+.dot i { width: 24px; height: 24px; border-radius: 50%; border: 1px solid var(--edge); background: var(--c); flex: none; }
+.two { display: grid; grid-template-columns: 110px 1fr; gap: 10px; }
+.photo { display: grid; grid-template-columns: 120px 1fr; gap: 12px; align-items: center; }
+.photo .pic { width: 120px; height: 104px; }
+.photo label { display: flex; min-height: 48px; align-items: center; justify-content: center; border: 2px solid var(--edge); background: #fff; border-radius: 12px; font-weight: 700; color: var(--green); text-align: center; padding: 4px 8px; }
+.photo label + label { margin-top: 8px; }
+.photo input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.chips button { min-height: 44px; padding: 0 14px; border-radius: 22px; background: var(--tint); font-weight: 600; }
+.err { color: var(--bad); font-weight: 700; margin: 14px 2px 0; }
+.err:empty { display: none; }
+.save { margin-top: 18px; }
+.note { color: var(--soft); padding: 12px 4px; }
+.bar { background: #f3e8c6; color: #4a3b10; padding: 10px 16px; padding-top: calc(10px + env(safe-area-inset-top)); text-align: center; font-weight: 600; }
+.code { font-size: 24px; font-weight: 800; letter-spacing: 1px; text-align: center; padding: 14px; user-select: all; -webkit-user-select: all; }
+.teeth { vertical-align: -3px; margin-right: 6px; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+'use strict';
+(function () {
+const URL_ = 'https://pdzflfmjtawmfbdxqozu.supabase.co', KEY = 'sb_publishable_5tSrl6PN0M2Al46by65ohg_04JgOzpA';
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const store = { get(k) { try { return localStorage.getItem('otara_' + k); } catch (e) { return null; } }, set(k, v) { try { v == null ? localStorage.removeItem('otara_' + k) : localStorage.setItem('otara_' + k, v); } catch (e) { } } };
+const uid = () => crypto.randomUUID ? crypto.randomUUID() : '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, c => (+c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> +c / 4).toString(16));
+
+/* ---------- тексты: [узбекский, русский] ---------- */
+const T = {
+  home: ['Asosiy', 'Главная'], herd: ['Poda', 'Стадо'], exp: ['Xarajat', 'Расходы'], inv: ['Investitsiya', 'Вложения'],
+  now: ['Hozir podada', 'В стаде сейчас'], ram: ['Qo‘chqor', 'Бараны'], ewe: ['Sovliq', 'Овцы'], lamb: ['Qo‘zi', 'Ягнята'],
+  mInv: ['Kiritilgan pul', 'Вложили'], mBuy: ['Mol sotib olindi', 'Купили животных'], mExp: ['Boshqa xarajatlar', 'Другие расходы'], mSold: ['Sotildi', 'Продали'], mLeft: ['Qolgan pul', 'Осталось денег'],
+  cur: ['so‘m', 'сом'], add: ['Qo‘shish', 'Добавить'], remove: ['Chiqarish', 'Убрать'], gone: ['Podadan chiqqanlar', 'Выбыли'], back: ['Orqaga', 'Назад'], cancel: ['Bekor qilish', 'Отмена'], save: ['Saqlash', 'Сохранить'], saving: ['Saqlanmoqda…', 'Сохраняю…'],
+  emptyHerd: ['Bu bo‘limda hali hech kim yo‘q.', 'В этой части пока никого нет.'], emptyGone: ['Hali hech kim chiqmagan.', 'Пока никто не выбыл.'], emptyList: ['Hali yozuv yo‘q.', 'Записей пока нет.'],
+  newAnimal: ['Yangi mol', 'Новое животное'], editAnimal: ['O‘zgartirish', 'Изменить данные'], who: ['Bu kim?', 'Кто это?'], photo: ['Shu molning rasmi', 'Фото этого животного'], shoot: ['Rasmga olish', 'Снять фото'], gallery: ['Galereyadan', 'Из галереи'],
+  num: ['Raqami', 'Номер'], nick: ['Laqabi', 'Кличка'], opt: ['(ixtiyoriy)', '(по желанию)'], teeth: ['Tishi', 'Зубы (tish)'], months: ['Yoshi, necha oylik', 'Возраст, месяцев'], color: ['Rangi', 'Окрас'], size: ['Kattaligi', 'Размер'],
+  white: ['Oq', 'Белый'], red: ['Malla', 'Рыжий'], black: ['Qora', 'Чёрный'], grey: ['Kulrang', 'Серый'], small: ['Kichik', 'Маленький'], large: ['Katta', 'Большой'],
+  buyDate: ['Olingan sana', 'Дата покупки'], buyPrice: ['Olingan narxi', 'Цена покупки'], sellPrice: ['Sotilgan narxi', 'Цена продажи'], notSold: ['hali sotilmagan', 'ещё не продан'], noData: ['yozilmagan', 'не указано'], age: ['Yoshi', 'Возраст'],
+  inHerd: ['Podada', 'В стаде'], sold: ['Sotildi', 'Продан'], slaughtered: ['So‘yildi', 'Зарезан'], died: ['O‘ldi', 'Умер'], what: ['Nima bo‘ldi?', 'Что случилось?'],
+  why: ['Nima uchun so‘yildi?', 'Для чего зарезали?'], ehson: ['Ehson', 'Эхсон'], self: ['O‘zimizga', 'Для себя'], date: ['Sana', 'Дата'], note: ['Izoh', 'Заметка'], howMuch: ['Qanchaga sotildi', 'За сколько продали'],
+  removeT: ['Podadan chiqarish', 'Убрать из стада'], whom: ['Kimni chiqaramiz?', 'Кого убираем?'], other: ['Boshqasi', 'Другой'], keep: ['Rasmi va ma’lumotlari «Podadan chiqqanlar» bo‘limida qoladi.', 'Фото и все данные останутся в разделе «Выбыли».'], diff: ['Farqi', 'Разница'], restore: ['Podaga qaytarish', 'Вернуть в стадо'],
+  spent: ['Jami sarflandi', 'Всего потратили'], addExp: ['Xarajat qo‘shish', 'Добавить расход'], expWhat: ['Nimaga sarflandi?', 'На что потратили?'], sum: ['Summa', 'Сумма'], sumEach: ['Summa (har biridan)', 'Сумма (с каждого)'],
+  invested: ['Jami kiritildi', 'Вложили вместе'], addInv: ['Pul kiritish', 'Добавить вложение'], recs: ['Yozuvlar', 'Записи'], full: ['O‘z ulushini kiritgan', 'Внёс свою долю'], less: ['Yana kiritishi kerak:', 'Осталось доложить:'], whoInv: ['Kim kiritdi?', 'Кто вложил?'], all: ['Hammasi teng', 'Все поровну'],
+  del: ['Yozuvni o‘chirish', 'Удалить запись'], delQ: ['Bu yozuv o‘chirilsinmi?', 'Удалить эту запись?'], settings: ['Sozlamalar', 'Настройки'], title: ['Dastur nomi', 'Название программы'], partners: ['Sheriklar', 'Партнёры'], addPartner: ['Sherik qo‘shish', 'Добавить партнёра'], name: ['Ismi', 'Имя'],
+  viewers: ['Kim ko‘ra oladi', 'Кто может смотреть'], viewersNote: ['Ular faqat ko‘radi, hech narsani o‘zgartira olmaydi.', 'Они только смотрят и ничего не могут менять.'], addViewer: ['Ruxsat berish', 'Дать доступ'], admin: ['administrator', 'администратор'], viewer: ['tomoshabin', 'зритель'], revoke: ['Ruxsatni olish', 'Закрыть доступ'], revokeQ: ['Ruxsat olinsinmi?', 'Закрыть доступ этому человеку?'],
+  linkFor: ['Havola faqat shu odam uchun:', 'Личная ссылка для этого человека:'], linkNote: ['Faqat shu odamga yuboring. Bu kod boshqa ko‘rsatilmaydi.', 'Отправьте только этому человеку. Код больше не покажется.'], share: ['Havolani yuborish', 'Отправить ссылку'], copied: ['Nusxa olindi', 'Скопировано'], done: ['Tayyor', 'Готово'], logout: ['Chiqish', 'Выйти'], logoutQ: ['Chiqilsinmi? Qayta kirish uchun kod kerak bo‘ladi.', 'Выйти? Чтобы войти снова, понадобится код.'],
+  code: ['Kodingiz', 'Ваш код'], enter: ['Kirish', 'Войти'], codeNote: ['Kodni administrator beradi.', 'Код даёт администратор.'], demo: ['Namunani ko‘rish', 'Посмотреть пример'], demoBar: ['Bu namuna. Yozuvlar saqlanmaydi.', 'Это пример. Записи не сохраняются.'], offline: ['Internet yo‘q. Oxirgi saqlangan ma’lumotlar.', 'Нет интернета. Показаны последние данные.'], loading: ['Yuklanmoqda…', 'Загружаю…'],
+  e_net: ['Internet yo‘q. Yozganlaringiz turibdi, qayta urinib ko‘ring.', 'Нет связи. Введённое не пропало, попробуйте ещё раз.'], e_denied: ['Kod noto‘g‘ri yoki ruxsat olingan.', 'Код неверный или доступ закрыт.'], e_readonly: ['Faqat administrator o‘zgartira oladi.', 'Менять может только администратор.'], e_num_taken: ['Bu raqam podada bor. Boshqa raqam yozing.', 'Этот номер уже есть в стаде. Напишите другой.'], e_bad: ['Hamma maydonlarni tekshiring.', 'Проверьте, всё ли заполнено.'], e_partner_used: ['Bu sherikning pul yozuvlari bor, o‘chirib bo‘lmaydi.', 'У этого партнёра есть вложения, удалить нельзя.'], e_gone: ['Bu yozuv o‘chirilgan.', 'Эта запись уже удалена.'], e_photo: ['Rasm ochilmadi. Boshqasini tanlang.', 'Фото не открылось. Выберите другое.'], e_num: ['Raqamini yozing.', 'Напишите номер.'], e_sum: ['Summani yozing.', 'Напишите сумму.'], e_what: ['Nimaga sarflanganini yozing.', 'Напишите, на что потратили.'], e_date: ['Sanani tanlang.', 'Выберите дату.'], e_name: ['Ismini yozing.', 'Напишите имя.']
+};
+const EXP = [['Yem', 'Корм'], ['Veterinar', 'Ветеринар'], ['Cho‘pon haqi', 'Оплата пастуху'], ['Benzin', 'Бензин'], ['Tuz', 'Соль']];
+const MON = [['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr'], ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря']];
+const MONT = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
+let L = store.get('lang') === 'ru' ? 1 : 0;
+const t = k => T[k][L];
+const plural = (n, a, b, c) => n % 10 === 1 && n % 100 !== 11 ? a : n % 10 > 1 && n % 10 < 5 && (n % 100 < 10 || n % 100 > 20) ? b : c;
+const num = n => String(Math.abs(n)).replace(/\B(?=(\d{3})+$)/g, '\u00A0');
+const money = (n, sign) => (n < 0 ? '−\u00A0' : sign && n > 0 ? '+\u00A0' : '') + num(n) + '\u00A0' + t('cur');
+const day = d => { if (!d) return t('noData'); const [y, m, x] = d.split('-').map(Number); return L ? `${x} ${MON[1][m - 1]} ${y}` : `${y}-yil ${x}-${MON[0][m - 1]}`; };
+const today = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
+const ageTeeth = n => ({ 2: ['1–1,5 yosh', 'около 1–1,5 года'], 4: ['2 yosh atrofida', 'около 2 лет'], 6: ['3 yosh atrofida', 'около 3 лет'], 8: ['4 yosh va katta', '4 года и старше'] }[n] || ['', ''])[L];
+function ageLamb(a) {
+  if (a.months == null) return t('noData');
+  let m = a.months; const end = a.status === 'in' ? today() : a.outDate;
+  if (a.date && end > a.date) { const [y1, m1, d1] = a.date.split('-').map(Number), [y2, m2, d2] = end.split('-').map(Number); m += Math.max(0, (y2 - y1) * 12 + m2 - m1 - (d2 < d1 ? 1 : 0)); }
+  return L ? `${m} ${plural(m, 'месяц', 'месяца', 'месяцев')}` : `${m} oylik`;
+}
+
+/* ---------- рисунки ---------- */
+const WOOL = { white: ['#f6eedd', '#dfd0b2', '#3d3029'], red: ['#c98249', '#9c5c2b', '#4a2a18'], black: ['#55504d', '#37322f', '#1f1b19'], grey: ['#c9c8c4', '#a3a19b', '#46413d'] };
+function sheep(type, col) {
+  const [w, s, f] = WOOL[col] || WOOL.white, c = [];
+  for (let i = 0; i < 15; i++) { const a = i / 15 * Math.PI * 2; c.push([(86 + 50 * Math.cos(a)).toFixed(1), 76 + 27 * Math.sin(a)]); }
+  const leg = (x, far) => `<path d="M${x} 96 L${x + 1} 139" stroke="${f}" stroke-width="9" stroke-linecap="round"${far ? ' opacity=".72"' : ''}/>`;
+  const H = 'M143 40C122 26 104 44 112 62C119 77 141 74 140 59C139 49 127 49 127 57', h = (col, w, x) => `<path d="${H}" fill="none" stroke="${col}" stroke-width="${w}" ${x || 'stroke-linecap="round"'}/>`;
+  const g = leg(58, 1) + leg(112, 1) + leg(48) + leg(122) + `<ellipse cx="34" cy="80" rx="13" ry="18" fill="${s}"/>` +
+    c.map(p => `<circle cx="${p[0]}" cy="${(p[1] + 4).toFixed(1)}" r="15" fill="${s}"/>`).join('') + c.map(p => `<circle cx="${p[0]}" cy="${(p[1] - 1).toFixed(1)}" r="14" fill="${w}"/>`).join('') +
+    `<ellipse cx="86" cy="75" rx="52" ry="29" fill="${w}"/>` + [[60, 68], [82, 60], [104, 70], [72, 86], [95, 88]].map(p => `<path d="M${p[0] - 7} ${p[1]}q7 8 14 0" fill="none" stroke="${s}" stroke-width="3" stroke-linecap="round"/>`).join('') +
+    `<circle cx="130" cy="60" r="17" fill="${w}"/><path d="M136 38C150 30 163 38 167 52C170 62 176 68 174 75C171 83 158 82 150 76C140 69 131 54 136 38Z" fill="${f}"/>` +
+    (type === 'ram' ? '' : `<path d="M140 46C128 42 118 48 116 57C126 62 137 58 143 52Z" fill="${f}" stroke="${s}" stroke-width="1.5"/>`) +
+    `<circle cx="142" cy="37" r="9" fill="${w}"/><circle cx="151" cy="34" r="7" fill="${w}"/><circle cx="155" cy="51" r="3.6" fill="#fff"/><circle cx="156" cy="51.4" r="2.1" fill="#17120f"/>` +
+    (type === 'ram' ? h('#8a5a22', 13) + h('#d9a453', 9) + h('#a87430', 9, 'stroke-dasharray="1.6 6"') : '');
+  return type === 'lamb' ? `<g transform="translate(34 40) scale(.72)">${g}</g>` : g;
+}
+const pic = (type, col) => `<svg viewBox="10 14 176 134" aria-hidden="true">${sheep(type, col)}</svg>`;
+const teeth = n => `<svg class="teeth" viewBox="0 0 ${n * 11} 16" width="${n * 11 * .8}" height="13" aria-hidden="true">${Array.from({ length: n }, (_, i) => `<path d="M${i * 11 + 1} 2h8v7q0 6-4 6t-4-6z" fill="#fffdf3" stroke="#6b785b" stroke-width="1.4" stroke-linejoin="round"/>`).join('')}</svg>`;
+const SCENE = `<svg viewBox="0 0 390 262" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path fill="#cfe3ea" d="M0 0h390v262H0z"/><circle cx="196" cy="40" r="20" fill="#f7d484"/><path d="M0 152 70 87l50 40 70-65 72 70 58-35 70 50v115H0Z" fill="#9dbfc6"/><path d="m190 62-22 21 18-5 10 8 16-3Z" fill="#fff"/><path d="M0 177Q110 127 220 172T390 162V262H0Z" fill="#7fa362"/><path d="M0 217Q170 182 390 220V262H0Z" fill="#5d8747"/><g transform="translate(20 128)scale(.72)">${sheep('ewe', 'white')}</g><g transform="translate(214 108)scale(.9)">${sheep('ram', 'red')}</g><g transform="translate(132 158)scale(.72)">${sheep('lamb', 'white')}</g></svg>`;
+const IC = { home: '<path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/>', herd: '<path d="M7 17v3M16 17v3M5 9a4 4 0 0 1 7-3 4 4 0 0 1 6 5 3.5 3.5 0 0 1-2 6H7a4 4 0 0 1-2-8z"/>', exp: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/>', inv: '<ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.700 3 3 7 3s7-1.300 7-3V6M5 12v6c0 1.700 3 3 7 3s7-1.300 7-3v-6"/>' };
+
+/* ---------- данные ---------- */
+let code = null, demo = false, offline = false, D = null, V = { v: 'home' }, stack = [], seq = 0, draft = {}, photos = {};
+class Err extends Error { }
+async function rpc(fn, args) {
+  if (demo) return demoRpc(fn, args || {});
+  let r, ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 30000);
+  try {
+    r = await fetch(URL_ + '/rest/v1/rpc/otara_' + fn, { method: 'POST', signal: ctl.signal, headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ p_code: code }, args)) });
+    const body = await r.text();
+    if (r.ok) return body ? JSON.parse(body) : null;
+    const m = /otara:(\w+)/.exec(body); throw new Err(m ? m[1] : 'net');
+  } catch (e) { throw e instanceof Err ? e : new Err('net'); } finally { clearTimeout(tm); }
+}
+const list = k => D.records.filter(r => r.kind === k);
+const rec = id => D.records.find(r => r.id === id);
+const isAdmin = () => D && D.me.role === 'admin' && !offline;
+const sumOf = (a, f) => a.reduce((s, r) => s + (Number(f(r.data)) || 0), 0);
+const byDate = a => a.slice().sort((x, y) => (y.data.date || '').localeCompare(x.data.date || '') || (y.at || '').localeCompare(x.at || ''));
+const title = () => (list('settings')[0] || { data: { title: L ? 'Отара' : 'Otara' } }).data.title;
+const label = a => a.nick || '№ ' + a.num;
+async function load() {
+  try { const d = await rpc('load'); D = d; offline = false; if (!demo) store.set('cache', JSON.stringify(d)); return true; }
+  catch (e) {
+    if (e.message === 'net') { try { D = D || JSON.parse(store.get('cache')); } catch (x) { } if (D) { offline = true; return true; } }
+    else { D = null; store.set('cache', null); store.set('code', null); }
+    throw e;
+  }
+}
+const put = (kind, id, data, photo) => rpc('save', { p_id: id, p_kind: kind, p_data: data, p_photo: photo || null });
+
+/* пример: всё живёт только в памяти */
+let DB = null;
+function demoRpc(fn, a) {
+  if (!DB) {
+    const r = (kind, data) => ({ id: uid(), kind, data, photo: false }), y = today().slice(0, 4), p = [1, 2, 3].map(i => r('partner', { name: 'Sherik ' + i }));
+    const an = (type, num, color, x) => r('animal', Object.assign({ type, num, color, size: 'large', status: 'in', date: y + '-01-05', price: 14500 }, x));
+    DB = p.concat([an('ram', '7', 'white', { nick: 'Bo‘ron', teeth: 4 }), an('ram', '5', 'red', { teeth: 6, price: 15000 }), an('ram', '4', 'black', { teeth: 2, size: 'small', price: 9800 }), an('ewe', '11', 'white', { teeth: 4, price: 11000 }), an('ewe', '12', 'grey', { teeth: 8, price: 10500 }), an('lamb', '21', 'white', { months: 3, size: 'small', price: 6000 }),
+      an('ram', '3', 'white', { teeth: 4, price: 13000, status: 'sold', outDate: today(), outPrice: 17500 }), an('ewe', '9', 'red', { teeth: 6, price: 9000, status: 'slaughtered', why: 'ehson', outDate: today() }),
+      r('expense', { what: L ? 'Корм' : 'Yem', sum: 18000, date: today() }), r('expense', { what: L ? 'Ветеринар' : 'Veterinar', sum: 4500, date: y + '-01-06' })], p.map(x => r('invest', { partner: x.id, sum: 50000, date: y + '-01-03' })));
+    DB.people = [{ id: 'a', name: 'Admin', role: 'admin' }];
+  }
+  const i = DB.findIndex(r => r.id === a.p_id);
+  if (fn === 'load') return { me: { name: 'Admin', role: 'admin' }, records: DB.slice(), people: DB.people.slice() };
+  if (fn === 'photo') return (DB[i] || {}).big || null;
+  if (fn === 'save') {
+    if (a.p_kind === 'animal' && a.p_data.status === 'in' && DB.some(r => r.kind === 'animal' && r.id !== a.p_id && r.data.status === 'in' && r.data.num.toLowerCase() === a.p_data.num.toLowerCase())) throw new Err('num_taken');
+    const old = DB[i] || {}, n = { id: a.p_id, kind: a.p_kind, data: a.p_data, big: a.p_photo || old.big, at: old.at || new Date().toISOString() }; n.photo = !!n.big; i < 0 ? DB.push(n) : DB[i] = n;
+  }
+  if (fn === 'delete') { if (DB.some(r => r.kind === 'invest' && r.data.partner === a.p_id)) throw new Err('partner_used'); if (i >= 0) DB.splice(i, 1); }
+  if (fn === 'add_viewer') { DB.people.push({ id: uid(), name: a.p_name, role: 'viewer' }); return 'DEMO-DEMO-DEMO'; }
+  if (fn === 'remove_viewer') DB.people = DB.people.filter(p => p.id !== a.p_id);
+  return null;
+}
+
+/* ---------- переходы ---------- */
+let hist = true;
+function go(v, replace) {
+  if (!replace) { stack.push(V); if (hist) try { history.pushState({ n: stack.length }, ''); } catch (e) { hist = false; } }
+  V = v; draft = {}; render(); scrollTo(0, 0);
+}
+function back() { if (!stack.length) return go({ v: 'home' }, true); if (hist) history.back(); else pop(stack.length - 1); }
+function pop(n) { if (n >= stack.length) return; V = stack[n]; stack.length = n; draft = {}; render(); scrollTo(0, 0); }
+addEventListener('popstate', e => pop((e.state && e.state.n) || 0));
+const FORMS = ['animal', 'out', 'expense', 'invest', 'settings', 'link', 'login'];
+
+/* ---------- экраны ---------- */
+const kv = (a, b, c) => `<div class="row ${c || ''}"><span>${a}</span><b>${b}</b></div>`;
+const head = (h, right) => `<header><h1>${h}</h1>${right || ''}</header>`;
+const cancel = () => `<button type="button" class="text" data-a="back">${t('cancel')}</button>`;
+const img = (a, cls) => a.thumb ? `<img class="${cls || 'pic'}" src="${esc(a.thumb)}" alt="">` : `<span class="${cls || 'pic'}">${pic(a.type, a.color)}</span>`;
+const sub2 = a => [a.nick ? '№ ' + a.num : '', a.color ? t(a.color).toLowerCase() : '', a.type === 'lamb' ? (a.months != null ? ageLamb(a) : '') : a.teeth ? (L ? `${a.teeth} ${plural(a.teeth, 'зуб', 'зуба', 'зубов')}` : `${a.teeth} tish`) : ''].filter(Boolean).join(', ');
+const fate = a => a.status === 'slaughtered' ? t(a.why) : t(a.status);
+function animalRow(r, act) {
+  const a = r.data, out = a.status !== 'in';
+  return `<button class="row" type="button" data-a="${act || 'open'}" data-id="${esc(r.id)}">${img(a)}<span class="g"><b>${esc(label(a))}</b><small>${esc(sub2(a))}</small></span>${out ? `<span class="tag out">${fate(a)}</span>` : a.price != null ? `<b class="num">${num(a.price)}</b>` : ''}</button>`;
+}
+function three(cur, act) {
+  return `<div class="three">${['ram', 'ewe', 'lamb'].map(k => `<button type="button" data-a="${act}" data-k="${k}"${cur ? ` aria-pressed="${k === cur}"` : ''}>${pic(k, k === 'ram' ? 'red' : 'white')}<b>${T[k][0]}</b>${L ? `<small>${T[k][1]}</small>` : ''}<strong class="n">${list('animal').filter(r => r.data.type === k && r.data.status === 'in').length}</strong></button>`).join('')}</div>`;
+}
+const field = (n, l, val, x) => `<div><label class="lb" for="f-${n}">${l}</label><input class="inp" id="f-${n}" name="${n}" value="${esc(val == null ? '' : val)}" autocomplete="off" ${x || 'maxlength="200"'}></div>`;
+const moneyF = (n, l, v) => field(n, `${l}, ${t('cur')}`, v == null ? '' : num(v), 'inputmode="numeric" data-money maxlength="16"');
+const dateF = (n, l, v) => field(n, l, v, 'type="date"');
+const opts = (n, l, items, cur, cls) => `<fieldset><legend>${l}</legend><div class="opts ${cls || ''}">${items.map(o => `<label class="${o[2] || ''}"${o[3] ? ` style="--c:${o[3]}"` : ''}><input type="radio" name="${n}" value="${esc(o[0])}"${String(o[0]) === String(cur) ? ' checked' : ''}>${o[1]}</label>`).join('')}</div></fieldset>`;
+const opt = k => `${t(k)} <small>${t('opt')}</small>`;
+const foot = (btn, delId) => `<p class="err" role="alert"></p><button class="btn save">${btn || t('save')}</button>${delId ? `<button type="button" class="text bad wide" data-a="del" data-id="${esc(delId)}">${t('del')}</button>` : ''}`;
+
+const VIEW = {
+  login: () => `<div class="hero">${SCENE}<h1>${L ? 'Отара' : 'Otara'}</h1>${langs()}</div><main><form data-f="login">${field('code', t('code'), '', 'maxlength="20" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX"')}<p class="note">${t('codeNote')}</p>${foot(t('enter'))}</form><button class="text wide" data-a="demo">${t('demo')}</button></main>`,
+  home() {
+    const an = list('animal'), n = an.filter(r => r.data.status === 'in').length;
+    const i = sumOf(list('invest'), d => d.sum), b = sumOf(an, d => d.price), e = sumOf(list('expense'), d => d.sum), s = sumOf(an, d => d.status === 'sold' ? d.outPrice : 0), left = i + s - b - e;
+    return `<div class="hero">${SCENE}<h1>${esc(title())}</h1>${langs()}</div><main><div class="big"><span>${t('now')}</span><strong>${n} ${L ? plural(n, 'голова', 'головы', 'голов') : 'bosh'}</strong></div>${three('', 'type')}<div class="box">${kv(t('mInv'), money(i))}${kv(t('mBuy'), money(-b))}${kv(t('mExp'), money(-e))}${kv(t('mSold'), money(s, 1))}<div class="row tot"><span>${t('mLeft')}</span><b class="${left < 0 ? 'neg' : ''}">${money(left)}</b></div></div><button class="text wide" data-a="settings">${t('settings')}</button></main>`;
+  },
+  herd() {
+    const k = V.k || 'ram', g = V.gone, rs = byDate(list('animal').filter(r => g ? r.data.status !== 'in' : r.data.status === 'in' && r.data.type === k));
+    if (g) rs.sort((x, y) => y.data.outDate.localeCompare(x.data.outDate));
+    const out = list('animal').filter(r => r.data.status !== 'in').length;
+    return g ? `<header><button class="back" data-a="back">‹ ${t('herd')}</button></header><main><h1>${t('gone')}</h1><br>${rs.length ? `<div class="box">${rs.map(r => animalRow(r)).join('')}</div>` : `<p class="empty">${t('emptyGone')}</p>`}</main>`
+      : `${head(t('herd'))}<main>${three(k, 'type')}<h2>${T[k][0]}${L ? ` (${T[k][1].toLowerCase()})` : ''}</h2>${rs.length ? `<div class="box">${rs.map(r => animalRow(r)).join('')}</div>` : `<p class="empty">${t('emptyHerd')}</p>`}${out ? `<button class="text wide" data-a="gone">${t('gone')}: ${out}</button>` : ''}</main>${dock(`<button class="btn alt" data-a="out">− ${t('remove')}</button><button class="btn" data-a="new">+ ${t('add')}</button>`)}`;
+  },
+  profile() {
+    const r = rec(V.id); if (!r) return VIEW.herd(); const a = r.data, out = a.status !== 'in';
+    const src = photos[r.id + r.upd] || a.thumb;
+    return `<div class="hero">${src ? `<img id="bigpic" src="${esc(src)}" alt="${esc(label(a))}">` : SCENE.replace(/<g transform.*<\/g>/, `<g transform="translate(72 60)scale(1.3)">${sheep(a.type, a.color)}</g>`)}<button class="back" data-a="back">‹ ${t('back')}</button></div><main><div class="name"><div><h1>${esc(label(a))}</h1><small>${T[a.type][0]}${a.nick ? ' № ' + esc(a.num) : ''}</small></div><span class="tag ${out ? 'out' : ''}">${out ? fate(a) : t('inHerd')}</span></div><div class="box">` +
+      (a.type === 'lamb' ? kv(t('age'), ageLamb(a)) : kv(t('teeth'), a.teeth ? `${teeth(a.teeth)}${a.teeth}, ${ageTeeth(a.teeth)}` : t('noData'))) +
+      kv(t('color'), a.color ? t(a.color) : t('noData')) + kv(t('size'), a.size ? t(a.size) : t('noData')) + kv(t('buyDate'), day(a.date)) + kv(t('buyPrice'), a.price == null ? t('noData') : money(a.price)) +
+      (a.status === 'sold' ? kv(t('sellPrice'), money(a.outPrice)) + (a.price == null ? '' : `<div class="row tot"><span>${t('diff')}</span><b class="${a.outPrice < a.price ? 'neg' : ''}">${money(a.outPrice - a.price, 1)}</b></div>`) : out ? '' : kv(t('sellPrice'), t('notSold'))) +
+      (out ? kv(t(a.status), day(a.outDate)) + (a.outNote ? kv(t('note'), esc(a.outNote)) : '') : '') + `</div>` +
+      (isAdmin() ? (out ? `<button class="btn alt save" data-a="restore" data-id="${esc(r.id)}">${t('restore')}</button>` : `<button class="btn alt save" data-a="out" data-id="${esc(r.id)}">− ${t('removeT')}</button>`) + `<button class="text wide" data-a="edit" data-id="${esc(r.id)}">${t('editAnimal')}</button>` : '') + '</main>';
+  },
+  animal() {
+    const a = V.id ? rec(V.id).data : { type: V.k || 'ram', date: today() }, ty = draft.type || a.type;
+    return `${head(V.id ? t('editAnimal') : t('newAnimal'), cancel())}<main><form data-f="animal"><fieldset><legend>${t('who')}</legend><div class="three">${['ram', 'ewe', 'lamb'].map(k => `<label><input type="radio" name="type" value="${k}"${k === ty ? ' checked' : ''}>${pic(k, k === 'ram' ? 'red' : 'white')}<b>${T[k][0]}</b>${L ? `<small>${T[k][1]}</small>` : ''}</label>`).join('')}</div></fieldset>` +
+      `<span class="lb">${t('photo')}</span><div class="photo"><span id="ph">${img(a)}</span><div><label>${t('shoot')}<input type="file" accept="image/*" capture="environment" data-photo></label><label>${t('gallery')}<input type="file" accept="image/*" data-photo></label></div></div>` +
+      `<div class="two">${field('num', t('num'), a.num, 'maxlength="20" inputmode="numeric"')}${field('nick', opt('nick'), a.nick, 'maxlength="40"')}</div>` +
+      `<div id="adult"${ty === 'lamb' ? ' hidden' : ''}>${opts('teeth', t('teeth'), [2, 4, 6, 8].map(n => [n, teeth(n).replace('class="teeth"', 'style="max-width:100%"') + n]), a.teeth, 'c4')}</div><div id="young"${ty === 'lamb' ? '' : ' hidden'}>${field('months', t('months'), a.months, 'inputmode="numeric" maxlength="2"')}</div>` +
+      opts('color', t('color'), ['white', 'red', 'black', 'grey'].map(c => [c, `<i></i>${t(c)}`, 'dot', WOOL[c][0]]), a.color) + opts('size', t('size'), ['small', 'large'].map(s => [s, t(s)]), a.size) +
+      dateF('date', opt('buyDate'), a.date) + moneyF('price', opt('buyPrice'), a.price) + foot('', V.id) + '</form></main>';
+  },
+  out() {
+    const r = V.id && rec(V.id), top = head(t('removeT'), cancel());
+    if (!r) { const rs = byDate(list('animal').filter(x => x.data.status === 'in')); rs.sort((x, y) => (y.data.type === V.k) - (x.data.type === V.k)); return `${top}<main><h2>${t('whom')}</h2>${rs.length ? `<div class="box">${rs.map(x => animalRow(x, 'pick')).join('')}</div>` : `<p class="empty">${t('emptyHerd')}</p>`}</main>`; }
+    const a = r.data;
+    return `${top}<main><form data-f="out"><span class="lb">${t('whom')}</span><div class="box"><div class="row">${img(a)}<span class="g"><b>${esc(label(a))}</b><small>${esc(sub2(a))}</small></span><button type="button" class="text" data-a="unpick">${t('other')}</button></div></div>` +
+      opts('status', t('what'), ['sold', 'slaughtered', 'died'].map(k => [k, t(k)]), 'sold', 'c3') +
+      `<div data-if="sold">${moneyF('outPrice', t('howMuch'))}</div><div data-if="slaughtered" hidden>${opts('why', t('why'), ['ehson', 'self'].map(k => [k, t(k)]), 'ehson')}</div>` +
+      dateF('outDate', t('date'), today()) + field('outNote', opt('note'), '') + `<div class="box save" id="diff" data-if="sold"></div><p class="note">${t('keep')}</p>` + foot(t('removeT')) + '</form></main>';
+  },
+  exp() {
+    const rs = byDate(list('expense')); let m = '', h = '';
+    rs.forEach(r => { const k = r.data.date.slice(0, 7); if (k !== m) { const n = k.slice(5) - 1; h += (m ? '</div>' : '') + `<h2>${L ? MONT[n] : MON[0][n][0].toUpperCase() + MON[0][n].slice(1)} ${k.slice(0, 4)}</h2><div class="box">`; m = k; } h += line(r, esc(r.data.what), day(r.data.date), 'editExp'); });
+    return `${head(t('exp'))}<main><div class="big"><span>${t('spent')}</span><strong>${money(sumOf(rs, d => d.sum))}</strong></div>${h ? h + '</div>' : `<p class="empty">${t('emptyList')}</p>`}</main>${dock(`<button class="btn" data-a="newExp">+ ${t('addExp')}</button>`)}`;
+  },
+  expense() {
+    const a = V.id ? rec(V.id).data : { date: today() };
+    return `${head(t('exp'), cancel())}<main><form data-f="expense">${field('what', t('expWhat'), a.what)}<div class="chips">${EXP.map(e => `<button type="button" data-a="chip">${e[L]}</button>`).join('')}</div>${moneyF('sum', t('sum'), a.sum)}${dateF('date', t('date'), a.date)}${foot('', V.id)}</form></main>`;
+  },
+  inv() {
+    const rs = byDate(list('invest')), ps = list('partner'), tot = ps.map(p => sumOf(rs.filter(r => r.data.partner === p.id), d => d.sum)), max = Math.max(0, ...tot);
+    return `${head(t('inv'))}<main><div class="big"><span>${t('invested')}</span><strong>${money(sumOf(rs, d => d.sum))}</strong></div><div class="box">${ps.map((p, i) => `<div class="row"><span class="g"><b>${esc(p.data.name)}</b><small>${tot[i] < max ? t('less') + ' ' + money(max - tot[i]) : max ? t('full') : ''}</small></span><b class="num">${num(tot[i])}</b></div>`).join('')}</div>${rs.length ? `<h2>${t('recs')}</h2><div class="box">${rs.map(r => line(r, esc((rec(r.data.partner) || { data: { name: '' } }).data.name), day(r.data.date) + (r.data.note ? ', ' + esc(r.data.note) : ''), 'editInv')).join('')}</div>` : ''}</main>${dock(`<button class="btn" data-a="newInv">+ ${t('addInv')}</button>`)}`;
+  },
+  invest() {
+    const a = V.id ? rec(V.id).data : { partner: 'all', date: today() }, ps = list('partner').map(p => [p.id, esc(p.data.name)]);
+    return `${head(t('inv'), cancel())}<main><form data-f="invest">${opts('partner', t('whoInv'), (V.id ? [] : [['all', t('all')]]).concat(ps), a.partner)}${moneyF('sum', V.id ? t('sum') : t('sumEach'), a.sum)}${dateF('date', t('date'), a.date)}${field('note', opt('note'), a.note)}${foot('', V.id)}</form></main>`;
+  },
+  settings() {
+    const ad = isAdmin();
+    return `<header><button class="back" data-a="back">‹ ${t('back')}</button></header><main><h1>${t('settings')}</h1>` + (ad ? `<form data-f="settings">${field('title', t('title'), title(), 'maxlength="30"')}<h2>${t('partners')}</h2>${list('partner').map((p, i) => field('p_' + p.id, `${t('name')} ${i + 1}`, p.data.name, 'maxlength="60"')).join('')}${field('newp', opt('addPartner'), '', 'maxlength="60"')}${foot()}</form>` +
+      `<h2>${t('viewers')}</h2><p class="note" style="padding-top:0">${t('viewersNote')}</p><div class="box">${D.people.map(p => `<div class="row"><span class="g"><b>${esc(p.name)}</b><small>${t(p.role)}</small></span>${p.role === 'viewer' ? `<button class="text bad" data-a="revoke" data-id="${esc(p.id)}">${t('revoke')}</button>` : ''}</div>`).join('')}</div><form data-f="viewer">${field('name', t('name'), '', 'maxlength="60"')}<p class="err" role="alert"></p><button class="btn alt save">+ ${t('addViewer')}</button></form>` : `<p class="note">${esc(D.me.name)}, ${t(D.me.role)}</p>`) +
+      `<button class="text bad wide" data-a="logout">${t('logout')}</button></main>`;
+  },
+  link: () => `${head(esc(V.name))}<main><p>${t('linkFor')}</p><div class="box save"><div class="code">${esc(V.code)}</div></div><p class="note">${t('linkNote')}</p><button class="btn" data-a="share">${t('share')}</button><button class="text wide" data-a="back">${t('done')}</button></main>`
+};
+const langs = () => `<div class="lang" role="group" aria-label="Til / Язык"><button data-a="lang" data-l="0" aria-pressed="${!L}">O‘zbek</button><button data-a="lang" data-l="1" aria-pressed="${!!L}">Рус</button></div>`;
+const dock = h => isAdmin() ? `<div class="dock"><div>${h}</div></div>` : '';
+const line = (r, a, b, act) => { const tag = isAdmin() ? 'button' : 'div'; return `<${tag} class="row" ${isAdmin() ? `type="button" data-a="${act}" data-id="${esc(r.id)}"` : ''}><span class="g"><b>${a}</b><small>${b}</small></span><b class="num">${num(r.data.sum)}</b></${tag}>`; };
+
+function render() {
+  document.documentElement.lang = L ? 'ru' : 'uz';
+  if (!D) V = { v: 'login' };
+  if (V.id && !rec(V.id) || !isAdmin() && ['animal', 'out', 'expense', 'invest', 'link'].includes(V.v)) V = { v: V.v === 'expense' ? 'exp' : V.v === 'invest' ? 'inv' : D ? 'herd' : 'login' };
+  const f = FORMS.includes(V.v), app = $('#app');
+  app.className = f ? 'form' : '';
+  const cur = V.v === 'profile' ? 'herd' : V.v;
+  app.innerHTML = (demo ? `<p class="bar">${t('demoBar')}</p>` : offline ? `<p class="bar" role="status">${t('offline')}</p>` : '') + VIEW[V.v]() + (f ? '' : `<nav><div>${['home', 'herd', 'exp', 'inv'].map(k => `<button data-a="tab" data-k="${k}"${k === cur ? ' aria-current="page"' : ''}><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${IC[k]}</svg>${t(k)}</button>`).join('')}</div></nav>`);
+  if (D) document.title = title();
+  if (V.v === 'out') diff();
+  if (V.v === 'profile') bigPhoto(rec(V.id));
+}
+async function bigPhoto(r) {
+  const k = r && r.id + r.upd; if (!r || !r.photo || photos[k]) return;
+  try { const p = await rpc('photo', { p_id: r.id }); if (p) { photos[k] = p; const el = $('#bigpic'); if (el && V.id === r.id) el.src = p; } } catch (e) { }
+}
+function diff() {
+  const f = $('form'), box = $('#diff'); if (!f || !box) return;
+  const st = f.status.value, a = rec(V.id).data, s = digits(f.outPrice.value);
+  document.querySelectorAll('[data-if]').forEach(e => { e.hidden = e.dataset.if !== st; });
+  box.hidden = st !== 'sold' || s == null || a.price == null;
+  if (!box.hidden) box.innerHTML = kv(t('buyPrice'), money(a.price)) + `<div class="row tot"><span>${t('diff')}</span><b class="${s < a.price ? 'neg' : ''}">${money(s - a.price, 1)}</b></div>`;
+}
+const digits = s => { const d = String(s || '').replace(/\D/g, ''); return d ? Number(d) : null; };
+
+/* ---------- нажатия ---------- */
+const errText = e => T['e_' + e.message] ? t('e_' + e.message) : t('e_net');
+async function run(fn) { try { await fn(); } catch (e) { if (!(e instanceof Err)) console.error(e); alert(errText(e)); if (!D) render(); } }
+const ACT = {
+  lang(b) { L = +b.dataset.l; store.set('lang', L ? 'ru' : 'uz'); render(); },
+  tab(b) { go({ v: b.dataset.k }); }, type(b) { go({ v: 'herd', k: b.dataset.k }, V.v === 'herd'); }, gone() { go({ v: 'herd', gone: 1 }); },
+  back, open(b) { go({ v: 'profile', id: b.dataset.id }); }, new() { go({ v: 'animal', k: V.k, nid: uid() }); }, edit(b) { go({ v: 'animal', id: b.dataset.id }); },
+  out(b) { go({ v: 'out', id: b.dataset.id, k: V.k || 'ram' }); }, pick(b) { go({ v: 'out', id: b.dataset.id, k: V.k }, true); }, unpick() { go({ v: 'out', k: V.k }, true); },
+  newExp() { go({ v: 'expense', nid: uid() }); }, editExp(b) { go({ v: 'expense', id: b.dataset.id }); }, newInv() { go({ v: 'invest', ids: {} }); }, editInv(b) { go({ v: 'invest', id: b.dataset.id }); }, settings() { go({ v: 'settings' }); },
+  chip(b) { $('#f-what').value = b.textContent; },
+  restore: b => run(async () => { const r = rec(b.dataset.id), d = Object.assign({}, r.data, { status: 'in' });['outDate', 'outPrice', 'outNote', 'why'].forEach(k => delete d[k]); await put('animal', r.id, d); await load(); render(); }),
+  del: b => confirm(t('delQ')) && run(async () => { const an = rec(b.dataset.id).kind === 'animal'; await rpc('delete', { p_id: b.dataset.id }); await load(); if (an) go({ v: 'herd' }, true); else back(); }),
+  revoke: b => confirm(t('revokeQ')) && run(async () => { await rpc('remove_viewer', { p_id: b.dataset.id }); await load(); render(); }),
+  logout() { if (!demo && !confirm(t('logoutQ'))) return; if (!demo) { store.set('code', null); store.set('cache', null); } demo = false; code = D = DB = null; offline = false; photos = {}; try { history.replaceState(null, '', location.pathname); } catch (e) { } render(); },
+  demo: () => run(async () => { demo = true; await load(); go({ v: 'home' }, true); }),
+  async share(b) {
+    const url = location.origin + location.pathname + '#k=' + V.code.replace(/-/g, '');
+    try { if (navigator.share) await navigator.share({ title: title(), url }); else { await navigator.clipboard.writeText(url); b.textContent = t('copied'); } } catch (e) { if (e.name !== 'AbortError') prompt(t('share'), url); }
+  }
+};
+document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b) ACT[b.dataset.a](b); });
+
+document.addEventListener('input', e => {
+  const i = e.target;
+  if (i.dataset.money != null) { const d = digits(i.value); i.value = d == null ? '' : num(d); }
+  if (V.v === 'out') diff();
+  if (i.name === 'type') { $('#adult').hidden = i.value === 'lamb'; $('#young').hidden = i.value !== 'lamb'; }
+});
+document.addEventListener('change', async e => {
+  if (e.target.dataset.photo == null || !e.target.files[0]) return;
+  const err = $('form .err'), id = ++seq; err.textContent = '';
+  try {
+    const src = URL.createObjectURL(e.target.files[0]), im = new Image(); im.src = src; await im.decode();
+    const draw = (w, h, sx, sy, sw, sh, q) => { const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(im, sx, sy, sw, sh, 0, 0, w, h); return c.toDataURL('image/jpeg', q); };
+    const W = im.naturalWidth, H = im.naturalHeight, k = Math.min(1, 1200 / Math.max(W, H)), cw = Math.min(W, H * 4 / 3), ch = cw * 3 / 4;
+    const big = draw(Math.round(W * k), Math.round(H * k), 0, 0, W, H, .8), th = draw(280, 210, (W - cw) / 2, (H - ch) / 2, cw, ch, .75);
+    URL.revokeObjectURL(src); if (id !== seq || V.v !== 'animal') return;
+    draft.photo = big; draft.thumb = th; $('#ph').innerHTML = `<img class="pic" src="${th}" alt="">`;
+  } catch (x) { err.textContent = t('e_photo'); }
+  e.target.value = '';
+});
+
+/* ---------- сохранение ---------- */
+const need = (ok, k) => { if (!ok) throw new Err(k); };
+const SAVE = {
+  async login(f) { code = f.code.toUpperCase().replace(/[^0-9A-Z]/g, ''); need(code, 'denied'); await load(); keep(); go({ v: 'home' }, true); },
+  async animal(f) {
+    const old = V.id ? rec(V.id).data : { status: 'in' }, d = Object.assign({}, old, { type: f.type, num: f.num.trim(), nick: f.nick.trim(), color: f.color, size: f.size, date: f.date || null, price: digits(f.price), teeth: f.type === 'lamb' ? null : Number(f.teeth) || null, months: f.type === 'lamb' ? digits(f.months) : null });
+    need(d.num, 'num'); if (draft.thumb) d.thumb = draft.thumb;
+    Object.keys(d).forEach(k => { if (d[k] == null || d[k] === '') delete d[k]; });
+    await put('animal', V.id || V.nid, d, draft.photo); await load(); if (stack.length && stack[stack.length - 1].v === 'herd') stack[stack.length - 1].k = d.type; back();
+  },
+  async out(f) {
+    const d = Object.assign({}, rec(V.id).data, { status: f.status, outDate: f.outDate }), p = digits(f.outPrice);
+    if (f.status === 'sold') { need(p != null, 'sum'); d.outPrice = p; } if (f.status === 'slaughtered') d.why = f.why; if (f.outNote.trim()) d.outNote = f.outNote.trim();
+    need(f.outDate, 'date'); await put('animal', V.id, d); await load(); back();
+  },
+  async expense(f) { const s = digits(f.sum); need(f.what.trim(), 'what'); need(s, 'sum'); need(f.date, 'date'); await put('expense', V.id || V.nid, { what: f.what.trim(), sum: s, date: f.date }); await load(); back(); },
+  async invest(f) {
+    const s = digits(f.sum); need(s, 'sum'); need(f.date, 'date');
+    for (const p of f.partner === 'all' ? list('partner').map(x => x.id) : [f.partner]) await put('invest', V.id || (V.ids[p] = V.ids[p] || uid()), Object.assign({ partner: p, sum: s, date: f.date }, f.note.trim() ? { note: f.note.trim() } : {}));
+    await load(); back();
+  },
+  async settings(f) {
+    const s = list('settings')[0]; need(f.title.trim(), 'name');
+    if (f.title.trim() !== title()) await put('settings', s ? s.id : uid(), { title: f.title.trim() });
+    for (const p of list('partner')) { const n = f['p_' + p.id].trim(); need(n, 'name'); if (n !== p.data.name) await put('partner', p.id, { name: n }); }
+    if (f.newp.trim()) await put('partner', uid(), { name: f.newp.trim() });
+    await load(); back();
+  },
+  async viewer(f) { const n = f.name.trim(); need(n, 'name'); const c = await rpc('add_viewer', { p_name: n }); await load(); go({ v: 'link', name: n, code: c }); }
+};
+document.addEventListener('submit', async e => {
+  e.preventDefault(); const f = e.target, b = f.querySelector('.btn'), err = f.querySelector('.err'), old = b.textContent;
+  if (b.disabled) return; b.disabled = true; b.textContent = t('saving'); err.textContent = '';
+  try { await SAVE[f.dataset.f](Object.fromEntries(new FormData(f))); }
+  catch (x) { if (!(x instanceof Err)) console.error(x); if (!D && V.v !== 'login') render(); (f.isConnected ? err : $('.err')).textContent = errText(x); }
+  b.disabled = false; b.textContent = old;
+});
+
+/* ---------- запуск ---------- */
+function keep() { store.set('code', code); try { history.replaceState(null, '', location.pathname + '#k=' + code); } catch (e) { } }
+async function refresh() { if (!D || demo || document.hidden || FORMS.includes(V.v)) return; const v = V; try { await load(); } catch (e) { } if (V === v) render(); }
+document.addEventListener('visibilitychange', refresh); addEventListener('online', refresh); setInterval(refresh, 60000);
+(async () => {
+  const m = /^#k=([0-9A-Za-z-]+)/.exec(location.hash); code = m ? m[1] : store.get('code');
+  if (location.hash === '#demo') { demo = true; await load(); return render(); }
+  if (!code) return render();
+  $('#app').innerHTML = `<p class="empty">${t('loading')}</p>`;
+  try { await load(); keep(); render(); } catch (e) { render(); $('.err').textContent = errText(e); if (e.message === 'net') $('#f-code').value = code; }
+})();
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { });
+})();
+</script>
+</body>
+</html>
